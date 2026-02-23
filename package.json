@@ -82,7 +82,7 @@
     "aws-cdk-lib": "^2.214.0",
     "aws-sdk": "^2.1692.0",
     "cdk-ecr-deployment": "^4.0.1",
-    "cdk-nag": "^2.35.5",
+    "cdk-nag": "^2.37.55",
     "constructs": "^10.4.2",
     "js-yaml": "^4.1.0",
     "lodash": "^4.17.21",
