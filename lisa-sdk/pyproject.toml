@@ -31,7 +31,7 @@ numpy = "<2.0.0"
 
 [tool.poetry.group.dev.dependencies]
 boto3 = "*"
-ipykernel = "^6.25.2"
+ipykernel = "^7.2.0"
 
 [tool.poetry.group.test.dependencies]
 pytest = "^8.3.2"
