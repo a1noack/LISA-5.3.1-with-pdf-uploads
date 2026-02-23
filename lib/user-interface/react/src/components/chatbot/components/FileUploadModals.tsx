@@ -40,6 +40,7 @@ import {
 import {uploadToS3Request} from '../../utils';
 import {RagRepositoryPipeline} from '#root/lib/schema';
 import { IModel } from '@/shared/model/model-management.model';
+import { extractDocumentText } from '../utils/documentExtractor.utils';
 
 export const renameFile = (originalFile: File) => {
     // Add timestamp to filename for RAG uploads to not conflict with existing S3 files
@@ -110,7 +111,7 @@ export function ContextUploadModal ({
         let fileContents: string;
 
         if (file.type === FileTypes.JPEG || file.type === FileTypes.JPG || file.type === FileTypes.PNG) {
-            // Handle JPEG files
+            // Handle image files
             fileContents = await new Promise((resolve) => {
                 const reader = new FileReader();
                 reader.onloadend = () => {
@@ -120,8 +121,13 @@ export function ContextUploadModal ({
                 reader.readAsDataURL(file);
             });
         } else {
-            // Handle text files
-            fileContents = await file.text();
+            // Handle text and document files
+            try {
+                fileContents = await extractDocumentText(file);
+            } catch (e) {
+                handleError(`Failed to extract text from ${file.name}. The file may be corrupted or empty.`);
+                return false;
+            }
         }
 
         setFileContext(`File context: ${fileContents}`);
@@ -144,7 +150,7 @@ export function ContextUploadModal ({
                         <Button
                             onClick={async () => {
                                 const files = selectedFiles.map((f) => renameFile(f));
-                                const successfulUploads = await handleUpload(files, handleError, processFile, modelSupportsImages ? [FileTypes.TEXT, FileTypes.JPEG, FileTypes.PNG, FileTypes.WEBP, FileTypes.GIF] : [FileTypes.TEXT], 20971520);
+                                const successfulUploads = await handleUpload(files, handleError, processFile, modelSupportsImages ? [FileTypes.TEXT, FileTypes.PDF, FileTypes.DOCX, FileTypes.XLSX, FileTypes.JPEG, FileTypes.PNG, FileTypes.WEBP, FileTypes.GIF] : [FileTypes.TEXT, FileTypes.PDF, FileTypes.DOCX, FileTypes.XLSX], 20971520);
                                 if (successfulUploads.length > 0) {
                                     notificationService.generateNotification(`Successfully added file(s) to context ${successfulUploads.join(', ')}`, StatusTypes.SUCCESS);
                                     setShowContextUploadModal(false);
@@ -191,7 +197,7 @@ export function ContextUploadModal ({
                     }}
                     showFileSize
                     tokenLimit={3}
-                    constraintText={`Allowed file types are ${modelSupportsImages ? 'txt, png, jpg, jpeg, gif, webp' : 'txt'}. File size limit is 20 MB.`}
+                    constraintText={`Allowed file types are ${modelSupportsImages ? 'txt, pdf, docx, xlsx, png, jpg, jpeg, gif, webp' : 'txt, pdf, docx, xlsx'}. File size limit is 20 MB.`}
                 />
             </SpaceBetween>
         </Modal>

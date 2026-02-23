@@ -216,7 +216,8 @@ export enum FileTypes {
     JPG = 'image/jpg',
     PNG = 'image/png',
     GIF = 'image/gif',
-    WEBP = 'image/webp'
+    WEBP = 'image/webp',
+    XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 }
 
 /**

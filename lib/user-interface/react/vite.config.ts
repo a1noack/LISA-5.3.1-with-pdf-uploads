@@ -30,5 +30,8 @@ export default defineConfig({
             '#root': resolve(__dirname, '..', '..', '..'),
         },
     },
+    optimizeDeps: {
+        include: ['pdfjs-dist'],
+    },
     base: process.env.BASE_URL || '/',
 });

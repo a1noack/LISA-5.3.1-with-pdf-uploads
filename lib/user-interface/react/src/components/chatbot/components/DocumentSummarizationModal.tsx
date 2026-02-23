@@ -32,6 +32,7 @@ import { useGetAllModelsQuery } from '@/shared/reducers/model-management.reducer
 import { IModel, ModelStatus, ModelType } from '@/shared/model/model-management.model';
 import { handleUpload } from './FileUploadModals';
 import { IChatConfiguration } from '@/shared/model/chat.configurations.model';
+import { extractDocumentText } from '../utils/documentExtractor.utils';
 import { v4 as uuidv4 } from 'uuid';
 import FormField from '@cloudscape-design/components/form-field';
 import { LisaChatMessageHistory } from '../../adapters/lisa-chat-history';
@@ -102,10 +103,15 @@ export function DocumentSummarizationModal ({
 
     async function processFile (file: File): Promise<boolean> {
         //File context currently only supports single files
-        const fileContents = await file.text();
-        setFileContext(`File context: ${fileContents}`);
-        setSelectedFiles([file]);
-        return true;
+        try {
+            const fileContents = await extractDocumentText(file);
+            setFileContext(`File context: ${fileContents}`);
+            setSelectedFiles([file]);
+            return true;
+        } catch (e) {
+            handleError(`Failed to extract text from ${file.name}. The file may be corrupted or empty.`);
+            return false;
+        }
     }
 
     useEffect(
@@ -199,7 +205,7 @@ export function DocumentSummarizationModal ({
                 <FileUpload
                     onChange={async ({ detail }) => {
                         setSelectedFiles(detail.value);
-                        const uploads = await handleUpload(detail.value, handleError, processFile, [FileTypes.TEXT], 20971520);
+                        const uploads = await handleUpload(detail.value, handleError, processFile, [FileTypes.TEXT, FileTypes.PDF, FileTypes.DOCX, FileTypes.XLSX], 20971520);
                         setSuccessfulUpload(uploads);
                     }}
                     value={selectedFiles}
@@ -213,7 +219,7 @@ export function DocumentSummarizationModal ({
                     }}
                     showFileSize
                     tokenLimit={3}
-                    constraintText='Allowed file type is plain text. File size limit is 20 MB.'
+                    constraintText='Allowed file types are txt, pdf, docx, xlsx. File size limit is 20 MB.'
                 />
                 <FormField label='Summarization Model'>
                     <Autosuggest
