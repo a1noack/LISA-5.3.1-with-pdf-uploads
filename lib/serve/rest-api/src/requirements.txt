@@ -12,7 +12,7 @@ gunicorn==23.0.0
 litellm[proxy]==1.77.4
 loguru==0.7.2
 pydantic==2.8.2
-PyJWT==2.10.1
+PyJWT==2.11.0
 text-generation==0.7.0
 prisma==0.13.1
 pynacl==1.5.0
